@@ -68,7 +68,7 @@ public class SortingModule extends BaseModulePanel {
         playBtn.addActionListener(e -> startAlgorithm());
 
         pauseBtn = new JButton("⏸ Pause");
-        pauseBtn.setBackground(new Color(255, 165, 0));
+        AppTheme.styleButton(pauseBtn, AppTheme.WARNING, Color.BLACK);
         pauseBtn.setForeground(Color.BLACK);
         pauseBtn.setEnabled(false);
         pauseBtn.addActionListener(e -> togglePause());
@@ -155,19 +155,23 @@ public class SortingModule extends BaseModulePanel {
         isPaused = !isPaused;
         if (isPaused) {
             pauseBtn.setText("▶ Resume");
-            pauseBtn.setBackground(new Color(30, 144, 255));
+            AppTheme.styleButton(pauseBtn, AppTheme.PRIMARY, Color.WHITE);
             updateHUD(pseudoCodeList.getSelectedIndex(), "PAUSED: " + commentaryArea.getText());
         } else {
             pauseBtn.setText("⏸ Pause");
-            pauseBtn.setBackground(new Color(255, 165, 0));
+            AppTheme.styleButton(pauseBtn, AppTheme.WARNING, Color.BLACK);
             synchronized (pauseLock) { pauseLock.notify(); }
         }
     }
 
     private void stopSorting() {
+        stopSorting("Execution stopped. Ready.");
+    }
+
+    private void stopSorting(String statusMessage) {
         isStopped = true;
         isPaused = false;
-        synchronized (pauseLock) { pauseLock.notify(); }
+        synchronized (pauseLock) { pauseLock.notifyAll(); }
 
         isSorting = false;
         SwingUtilities.invokeLater(() -> {
@@ -175,10 +179,10 @@ public class SortingModule extends BaseModulePanel {
             if (pauseBtn != null) {
                 pauseBtn.setEnabled(false);
                 pauseBtn.setText("⏸ Pause");
-                pauseBtn.setBackground(new Color(255, 165, 0));
+                AppTheme.styleButton(pauseBtn, AppTheme.WARNING, Color.BLACK);
             }
             if (resetBtn != null) resetBtn.setEnabled(false);
-            updateHUD(-1, "Execution stopped. Ready.");
+            updateHUD(-1, statusMessage);
         });
     }
 
@@ -195,12 +199,27 @@ public class SortingModule extends BaseModulePanel {
     private void setManualArray() {
         stopSorting();
         try {
-            String[] parts = inputField.getText().split(",");
-            array = new int[parts.length];
-            for (int i = 0; i < parts.length; i++) array[i] = Integer.parseInt(parts[i].trim());
+            String rawInput = inputField.getText().trim();
+            if (rawInput.isEmpty()) {
+                throw new IllegalArgumentException("Enter at least one value.");
+            }
+            String[] parts = rawInput.split(",");
+            if (parts.length > 60) {
+                throw new IllegalArgumentException("Use 60 values or fewer so the visualization stays readable.");
+            }
+            int[] parsed = new int[parts.length];
+            for (int i = 0; i < parts.length; i++) {
+                parsed[i] = Integer.parseInt(parts[i].trim());
+                if (parsed[i] < 1 || parsed[i] > 999) {
+                    throw new IllegalArgumentException("Values must be between 1 and 999.");
+                }
+            }
+            array = parsed;
             resetState();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Invalid Format. Use: 10,20,30");
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Invalid number. Use comma-separated integers, for example: 10,20,30");
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
         }
     }
 
@@ -225,6 +244,7 @@ public class SortingModule extends BaseModulePanel {
         String algo = (String) algoSelector.getSelectedItem();
 
         sortingThread = new Thread(() -> {
+            String finalMessage = "Execution stopped. Ready.";
             try {
                 if (algo.equals("Selection Sort")) selectionSort();
                 else if (algo.equals("Bubble Sort")) bubbleSort();
@@ -234,15 +254,16 @@ public class SortingModule extends BaseModulePanel {
 
                 if (!isStopped) {
                     sortedBoundary = array.length;
-                    updateHUD(-1, "Sorting Complete! Array is now ordered.");
+                    finalMessage = "Sorting complete. Array is now ordered and stable for inspection.";
                 }
             } catch (InterruptedException e) {
-                // Thread was killed by Reset button safely
+                finalMessage = "Execution stopped. Ready.";
+                Thread.currentThread().interrupt();
             } finally {
-                stopSorting();
+                stopSorting(finalMessage);
                 refreshView();
             }
-        });
+        }, "sorting-visualizer-worker");
         sortingThread.start();
     }
 
