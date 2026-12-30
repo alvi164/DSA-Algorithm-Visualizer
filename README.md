@@ -1,87 +1,138 @@
-# Advanced DSA Visualizer Suite
+# DSA Algorithm Visualizer
 
-![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A22?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Swing](https://img.shields.io/badge/UI-Java_Swing-blue?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-An enterprise-grade Java desktop application engineered to simulate, animate, and trace core Data Structures and Algorithms (DSA) in real-time. Built with a clean, object-oriented architecture and managed via Maven, this platform serves as an interactive educational tool to bridge the gap between theoretical algorithm logic and practical memory state execution.
+A Java Swing desktop app for learning data structures and algorithms by
+watching them run step by step. Each module animates one topic on a canvas,
+with controls, pseudocode or trace output, and an animation-speed slider.
 
-**Developed by:** [Syed Alvi (alvi164)](https://github.com/alvi164)
+This is a student learning project, not a production library. The
+visualizations are simplified teaching models: for example, the memory
+module draws a simulated grid with made-up addresses, and the BST module
+shows insertion only (no deletion, search, or rebalancing).
 
----
-
-## 🎯 Project Objective
-
-The primary goal of this suite is to provide a concurrent, visually responsive environment where users can manipulate data structures and observe algorithm execution step-by-step. It demonstrates advanced Java concepts including **Multithreading**, **Polymorphism**, and **Hardware-Accelerated 2D Rendering**.
-
----
-
-## ⚙️ Core Modules & Features
-
-The application is strictly modular, featuring 5 independent visualization engines:
-
-### 1. Sorting & Array Manipulation
-* **Algorithms:** Selection, Bubble, Insertion, Merge, and Quick Sort.
-* **Rendering:** Dynamically maps array values to visual gradient bars, highlighting active indices, pivots, and sorted boundaries in real-time.
-
-### 2. Graph Theory & Traversal
-* **Interactive Canvas:** Supports real-time node generation and edge mapping via mouse drag-and-drop.
-* **Algorithms:** Breadth-First Search (BFS) and Depth-First Search (DFS).
-* **Execution Tracing:** Features a live dry-run terminal that outputs the operational states of underlying FIFO Queues and LIFO Stacks during traversal.
-
-### 3. Tree Structures & Heaps
-* **Binary Search Trees (BST):** Animates node insertions, rebalancing logic, and pointer updates.
-* **Heaps:** Visualizes the mathematical mapping of contiguous arrays into Min-Heap and Max-Heap 3D node structures.
-* **Graphics:** Utilizes `Graphics2D` radial gradients and anti-aliasing to render pseudo-3D hierarchical relationships.
-
-### 4. Linear Memory Structures
-* **Stack & Queue:** Animates Push/Pop and Enqueue/Dequeue mechanics.
-* **Linked Lists:** Dynamically generates simulated hexadecimal memory addresses (e.g., `0x4F`), visualizing the exact mechanics of Head, Tail, and Temporary traversal pointers.
-
-### 5. Hardware Memory Allocation Simulator
-* A unique interactive RAM grid that models how an Operating System calculates physical memory addresses.
-* Visually contrasts the contiguous address mathematics of Arrays against the scattered pointer memory allocations of Binary Trees.
+**Developed by:** [Syad Alvi (alvi164)](https://github.com/alvi164)
 
 ---
 
-## 🏗️ Software Architecture & Design Patterns
+## Modules
 
-This project was built with a strong emphasis on maintainability and clean code principles:
+The app opens with seven tabs (`MainApp`):
 
-* **Polymorphic UI Lifecycle:** Engineered around an abstract `BaseModulePanel` class. All individual algorithm modules inherit standardized UI layouts, slider controls, and canvas split-panes, adhering to the **DRY (Don't Repeat Yourself)** principle.
-* **Concurrent Execution (Multithreading):** Algorithm logic and UI rendering are strictly decoupled. Heavy iterative algorithms run on isolated background `Thread` processes, safely communicating with the Java Swing Event Dispatch Thread (EDT) via `SwingUtilities.invokeLater()` to prevent UI freezing.
-* **State Management:** Utilizes `volatile` threading flags and synchronized locks to allow users to pause, resume, and step through algorithms smoothly.
+1. **Sorting Algorithms** (`SortingModule`) — Selection, Bubble, Insertion,
+   Merge, and Quick Sort drawn as bars, with pseudocode highlighting, a
+   live commentary line, play/pause/reset, random data, and manual
+   comma-separated input.
+2. **DSA Fundamentals Tour** (`DSAFundamentalsTourModule`) — a slide tour
+   covering complexity growth, memory types, linked lists, stacks and
+   queues, trees, and graphs.
+3. **Graph Traversal** (`GraphTraversalModule`) — build a graph by clicking
+   and dragging on the canvas, then run Breadth-First Search (BFS) or
+   Depth-First Search (DFS) with a step-by-step trace of the queue/stack.
+4. **Stack & Queue** (`StackQueueModule`) — push/pop, enqueue/dequeue, and
+   priority-queue insertion animations with a trace log.
+5. **BST & Heaps** (`BSTHeapModule`) — insert values into a Binary Search
+   Tree, a Min-Heap, or a Max-Heap and watch the node travel to its place.
+   Heap mode also shows the underlying array representation.
+6. **Linked List** (`LinkedListModule`) — add and delete nodes at an index,
+   with head/tail/temporary pointers and simulated node addresses.
+7. **Memory Allocation** (`MemoryModule`) — a simulated RAM grid contrasting
+   how an array's elements sit contiguously with how tree nodes are
+   scattered. Addresses shown are illustrative, not real process memory.
+
+`GraphTreeViewerModule` (static connected/disconnected graph and
+balanced/imbalanced tree diagrams) exists in the source but is not
+currently wired into the tab list.
+
+All modules extend `BaseModulePanel`, which provides the shared layout
+(control panel, canvas, speed slider). Sorting and graph traversal run on
+background threads so the Swing UI stays responsive, with pause/resume
+handled through `volatile` flags and a synchronized pause lock.
 
 ---
 
-## 🚀 Getting Started
+## Screenshots
+
+Screenshots are not included yet.
+
+<!-- TODO: add screenshots under docs/screenshots/ and link them here, e.g.
+![Sorting module](docs/screenshots/sorting.png)
+![Graph traversal module](docs/screenshots/graph-traversal.png)
+-->
+
+---
+
+## Getting Started
 
 ### Prerequisites
-* **Java Development Kit (JDK):** Version 17 or higher.
-* **Apache Maven:** Required for dependency resolution and build automation.
 
-### Installation & Execution
+- **JDK 21** (the project compiles with `maven.compiler.release` set to 21).
+- **Apache Maven** 3.9 or newer recommended.
+- A graphical display: this is a Swing GUI app, so it will not open a
+  window in a headless environment.
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/alvi164/DSA-Algorithm-Visualizer.git](https://github.com/alvi164/DSA-Algorithm-Visualizer.git)
-   cd DSA-Algorithm-Visualizer
+### Clone and run
 
-   ## 🧪 Testing & Code Quality
+```bash
+git clone https://github.com/alvi164/DSA-Algorithm-Visualizer.git
+cd DSA-Algorithm-Visualizer
+mvn exec:java
+```
 
-To ensure absolute algorithmic correctness and prevent regression bugs, this platform features a completely decoupled, headless unit testing suite powered by **JUnit 5**.
+`mvn exec:java` runs the entry point configured in `pom.xml`
+(`org.example.Launch`), which sets the Nimbus look and feel and opens the
+main window.
 
-### Test Execution Matrix
-The test suite isolates computation logic from the Java Swing Event Dispatch Thread (EDT), allowing assertions to verify states instantly without triggering GUI rendering delays.
+### Build a runnable jar
 
-* **Algorithmic Correctness:** Validates structural stability for Bubble, Selection, Insertion, Merge, and Quick Sort routines.
-* **Edge-Case Boundaries:** Programmatically tests empty matrices, single-element structures, and uniform/identical element distributions.
+```bash
+mvn package
+java -jar target/DSA-Algorithm-Visualizer-1.0-SNAPSHOT.jar
+```
 
-### Running Tests Locally
-To run the programmatic validation suite headlessly on your machine, execute the following standard Maven command in the root directory:
+The jar manifest's `Main-Class` is `org.example.Launch`, so no classpath
+arguments are needed. There are no runtime dependencies beyond the JDK;
+JUnit is test-scoped only.
+
+---
+
+## Tests
+
+JUnit 5 tests cover the sorting algorithms in `SortingModule`. The test
+subclass overrides the animation hooks, so the sorts run instantly without
+opening a window.
 
 ```bash
 mvn test
+```
 
+Covered: all five sorts on a fixed unsorted array, plus edge cases across
+every algorithm (empty, single element, two elements, already sorted,
+reverse sorted, duplicates, negative and zero values, and a larger
+deterministic array checked against `Arrays.sort`).
 
+The other modules keep their logic private and mixed with animation
+threads and repaint calls, so they have no unit tests yet. Extracting that
+logic into plain, Swing-free classes is the planned next step before
+testing graph traversal, BST, and heap behaviour.
+
+---
+
+## Project layout
+
+```text
+pom.xml                     Maven build (Java 21, JUnit 5, exec + jar plugins)
+src/main/java/org/example/  Launch (entry point), MainApp (tabs), modules
+src/test/java/org/example/  SortingModuleTest
+.github/dependabot.yml      Weekly Maven and GitHub Actions update checks
+LICENSE                     MIT license
+```
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
